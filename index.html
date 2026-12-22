@@ -360,6 +360,7 @@ footer a.top:hover{color:var(--cobalt-bright)}
       <textarea id="msg" aria-label="문의 문구"></textarea>
       <div class="row">
         <button class="btn solid" type="button" id="copyBtn" style="padding:13px 22px;min-height:48px">문구 복사하기</button>
+        <a class="btn" href="https://kmong.com/@바오크리에이티브" target="_blank" rel="noopener" style="padding:13px 22px;min-height:48px;display:inline-flex;align-items:center">복사 후 크몽 열기 →</a>
       </div>
       <div class="copy-note" id="copyNote" role="status"></div>
     </div>
@@ -452,8 +453,8 @@ var SERVICES=[
   setInterval(function(){
     var ms=Date.now()-t0,s=Math.floor(ms/1000),f=Math.floor(ms%1000/40);
     el.textContent=pad(Math.floor(s/3600))+":"+pad(Math.floor(s/60)%60)+":"+pad(s%60)+":"+pad(f);
-    var cur=24+Math.floor(s%54);
-    el2.textContent="00:"+pad(cur)+" / 01:18";
+    var cur=(28+s)%78;
+    el2.textContent=pad(Math.floor(cur/60))+":"+pad(cur%60)+" / 01:18";
   },40);
 })();
 
