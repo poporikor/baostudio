@@ -95,7 +95,7 @@ nav a:hover{color:var(--cobalt-bright)}
   visibility:hidden;will-change:transform}
 .ui-overlay.is-fit{visibility:visible}
 .card-vid{position:absolute;left:0;top:0;width:360px;height:640px;transform-origin:0 0;border-radius:22px;
-  overflow:hidden;background:#0a0d12;will-change:transform;z-index:1}
+  overflow:hidden;background:transparent;will-change:transform;z-index:1}
 /* card 2 (front-centre) sits in front of its neighbours; clips are applied on the .card-vid box itself
    so the dark card background never peeks past the occlusion cut into the neighbouring card's rim */
 .card-vid--2{z-index:2}
@@ -416,7 +416,7 @@ footer a.top:hover{color:var(--cobalt-bright)}
 
             <div class="card-vid card-vid--1" data-card="card1" data-idx="1" style="clip-path:polygon(0% 0%, 0% 93.984%, 0.556% 93.984%, 1.111% 94.531%, 4.861% 95.547%, 11.944% 97.891%, 15.556% 99.609%, 15.556% 99.922%, 85.417% 99.922%, 99.167% 58.828%, 99.861% 58.75%, 99.861% 0%)">
               <div class="card-clip">
-                <video muted loop playsinline preload="auto" width="360" height="640"
+                <video muted autoplay loop playsinline preload="auto" width="360" height="640"
                        poster="assets/poster_card1.webp" data-bytes="159339" data-poster-bytes="33816"
                        aria-label="훈제 치킨 위로 김이 피어오르는 루프">
                   <source src="assets/loop_card1.mp4" type="video/mp4">
@@ -427,7 +427,7 @@ footer a.top:hover{color:var(--cobalt-bright)}
 
             <div class="card-vid card-vid--2" data-card="card2" data-idx="2">
               <div class="card-clip">
-                <video muted loop playsinline preload="auto" width="360" height="640"
+                <video muted autoplay loop playsinline preload="auto" width="360" height="640"
                        poster="assets/poster_card2.webp" data-bytes="323579" data-poster-bytes="35918"
                        aria-label="비 내리는 밤 카페 앞 골목의 네온 불빛 루프">
                   <source src="assets/loop_card2.mp4" type="video/mp4">
@@ -438,7 +438,7 @@ footer a.top:hover{color:var(--cobalt-bright)}
 
             <div class="card-vid card-vid--3" data-card="card3" data-idx="3" style="clip-path:polygon(0% 0%, 0% 61.797%, 0.694% 61.875%, 14.722% 97.891%, 15.278% 99.922%, 99.861% 99.922%, 99.861% 0%)">
               <div class="card-clip">
-                <video muted loop playsinline preload="auto" width="360" height="640"
+                <video muted autoplay loop playsinline preload="auto" width="360" height="640"
                        poster="assets/poster_card3.webp" data-bytes="154362" data-poster-bytes="12632"
                        aria-label="매트 블랙 세럼 병 위로 스튜디오 빛이 쓸고 지나가는 루프">
                   <source src="assets/loop_card3.mp4" type="video/mp4">
@@ -887,14 +887,15 @@ var SERVICES=[
   if (!reduce) {
     vids.forEach((v) => {
       const host = v.closest('.card-vid');
-      const start = () => {
-        if (host) host.classList.add('is-ready');
+      const ready = () => { if (host) host.classList.add('is-ready'); };
+      const kick = () => {
         const pr = v.play();
         if (pr && pr.catch) pr.catch(() => {});
       };
-      if (v.readyState >= 2) start();
-      else v.addEventListener('loadeddata', start, { once: true });
+      ['loadeddata', 'canplay', 'playing'].forEach((ev) => v.addEventListener(ev, ready));
       v.addEventListener('error', () => { if (host) host.classList.remove('is-ready'); });
+      if (v.readyState >= 2) ready();
+      kick();
     });
   }
 })();
