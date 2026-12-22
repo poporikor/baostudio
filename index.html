@@ -155,7 +155,6 @@ h2.big .blue{color:var(--cobalt)}
 .frame-card.wide{grid-column:1/-1}
 .frame-card.wide img{aspect-ratio:21/9;object-position:72% 50%}
 @media(max-width:820px){.frames{grid-template-columns:1fr}.frame-card img{aspect-ratio:16/10}.frame-card.wide img{aspect-ratio:16/10}}
-.chips .chip:last-child{grid-column:1/-1}
 
 /* process */
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:36px 32px;margin-top:52px}
@@ -174,11 +173,12 @@ h2.big .blue{color:var(--cobalt)}
 .inquiry{border:1px solid var(--line);background:var(--panel);padding:28px}
 .inquiry h3{margin:0 0 6px;font-size:19px;font-weight:900}
 .inquiry p{margin:0 0 20px;color:var(--muted);font-size:13.5px;line-height:1.7}
-.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+@media(max-width:560px){.chips{grid-template-columns:1fr}}
 .chip{border:1px solid var(--line);background:none;color:#d7dde5;padding:11px 12px;min-height:46px;
   font-family:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
-.inquiry textarea{width:100%;min-height:152px;resize:vertical;background:var(--ink);color:var(--paper);
+.inquiry textarea{width:100%;min-height:208px;resize:vertical;background:var(--ink);color:var(--paper);
   border:1px solid var(--line);padding:16px;font-family:inherit;font-size:15px;line-height:1.75}
 .inquiry .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 .copy-note{font-size:13px;color:var(--cobalt-bright);min-height:20px;margin-top:12px;font-weight:700}
@@ -351,7 +351,9 @@ footer a.top:hover{color:var(--cobalt-bright)}
         사람들이 무엇을 느끼길 원하는지부터 들려주세요. 거기서 시작합니다.</p>
       <div class="hero-actions rv" style="margin-top:28px">
         <a class="btn solid" href="https://kmong.com/@바오크리에이티브" target="_blank" rel="noopener">크몽에서 문의하기 →</a>
+        <a class="btn" href="mailto:contact@baostudio.work">이메일로 문의하기</a>
       </div>
+      <p style="margin-top:14px;font-size:13px;color:var(--muted)">크몽에서는 ‘바오크리에이티브’로 활동합니다.</p>
     </div>
     <div class="inquiry rv">
       <h3>문의 문구 바로 만들기</h3>
@@ -407,7 +409,7 @@ var SERVICES=[
     div.innerHTML='<button type="button" aria-expanded="'+(i===0)+'">'+
       '<span class="no mono">'+s.no+'</span><span class="t">'+s.t+'</span>'+
       '<span class="en-t mono">'+s.en+'</span><span class="plus">+</span></button>'+
-      '<div class="detail"><p>'+s.d+'</p><div class="tags">'+
+      '<div class="detail"><p>'+s.d+'</p><p style="font-size:14px;color:#bcd6ff">견적·일정은 작업 범위 확인 후 빠르게 안내드립니다.</p><div class="tags">'+
       s.tags.map(function(t){return "<span>"+t+"</span>"}).join("")+"</div></div>";
     div.querySelector("button").addEventListener("click",function(){
       var open=div.classList.toggle("open");
