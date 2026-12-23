@@ -398,7 +398,6 @@ h2.big .blue{color:var(--cobalt)}
 .inquiry{border:1px solid var(--line);background:var(--panel);padding:28px}
 .inquiry h3{margin:0 0 6px;font-size:19px;font-weight:900}
 .inquiry p{margin:0 0 20px;color:var(--muted);font-size:13.5px;line-height:1.7}
-.inquiry input{width:100%;background:var(--ink);color:var(--paper);border:1px solid var(--line);padding:13px 16px;font-family:inherit;font-size:15px;margin-bottom:10px}
 .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
 @media(max-width:560px){.chips{grid-template-columns:1fr}}
 .chip{border:1px solid var(--line);background:none;color:#d7dde5;padding:11px 12px;min-height:46px;
@@ -701,14 +700,13 @@ footer a.top:hover{color:var(--cobalt-bright)}
       <p style="margin-top:14px;font-size:13px;color:var(--muted)">크몽에서는 ‘바오크리에이티브’로 활동합니다.</p>
     </div>
     <div class="inquiry rv">
-      <h3>바로 문의하기</h3>
-      <p>작업 종류를 고르고 내용을 적어 보내주세요. 이메일로 받아 확인합니다. 크몽 문의도 그대로 가능합니다.</p>
+      <h3>문의 문구 바로 만들기</h3>
+      <p>작업 종류를 고르면 문의 문구가 만들어집니다. 복사해서 크몽 메시지에 붙여넣으세요.</p>
       <div class="chips" id="chips"></div>
-      <input id="inqName" placeholder="이름" aria-label="이름">
-      <input id="inqEmail" type="email" placeholder="답장 받을 이메일" aria-label="답장 받을 이메일">
-      <textarea id="msg" aria-label="문의 내용"></textarea>
+      <textarea id="msg" aria-label="문의 문구"></textarea>
       <div class="row">
-        <button class="btn solid" type="button" id="sendBtn" style="padding:13px 22px;min-height:48px">이메일로 문의 보내기</button>
+        <button class="btn solid" type="button" id="copyBtn" style="padding:13px 22px;min-height:48px">문구 복사하기</button>
+        <a class="btn" href="https://kmong.com/@바오크리에이티브" target="_blank" rel="noopener" style="padding:13px 22px;min-height:48px;display:inline-flex;align-items:center">복사 후 크몽 열기 →</a>
       </div>
       <div class="copy-note" id="copyNote" role="status"></div>
     </div>
@@ -786,16 +784,11 @@ var SERVICES=[
     note.textContent="";
   }
   render();
-  document.getElementById("sendBtn").addEventListener("click",async function(){
-    var name=document.getElementById("inqName").value.trim(),email=document.getElementById("inqEmail").value.trim();
-    if(!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||!msg.value.trim()){note.textContent="이름, 이메일, 문의 내용을 확인해 주세요.";return;}
-    this.disabled=true;note.textContent="보내는 중입니다.";
-    try{
-      var r=await fetch("https://formsubmit.co/ajax/95278e7bf79ddabb00822054c10608b3",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({name:name,email:email,message:msg.value,_subject:"바오 스튜디오랩 홈페이지 문의",_template:"table"})});
-      var j=await r.json();
-      note.textContent=(r.ok&&(j.success===true||j.success==="true"))?"문의가 접수됐어요. 확인 후 답장드릴게요.":"전송을 확인하지 못했어요. 크몽이나 이메일로 문의해 주세요.";
-    }catch(e){note.textContent="전송을 확인하지 못했어요. 크몽이나 이메일로 문의해 주세요.";}
-    this.disabled=false;
+  document.getElementById("copyBtn").addEventListener("click",function(){
+    function done(){note.textContent="복사됐어요. 크몽 메시지에 붙여넣으세요.";}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(msg.value).then(done,function(){msg.select();note.textContent="문구를 선택했어요. 직접 복사해 주세요.";});
+    }else{msg.select();try{document.execCommand("copy");done();}catch(e){note.textContent="문구를 선택했어요. 직접 복사해 주세요.";}}
   });
 })();
 
