@@ -63,31 +63,19 @@ nav a:hover{color:var(--cobalt-bright)}
 .layer--tori {transform:translate3d(calc(var(--mx,0) * 24px), calc(var(--my,0) * 9.5px - var(--p,0) * var(--range,0px) * .65),0);transform-origin:52% 80%}
 
 /* gentle idle motion (CSS only) — v3: the whole UI group floats together so the pinned videos never drift */
-.layer--ui .ui-stage{position:absolute;inset:0;animation:floatUi 9s ease-in-out infinite alternate;will-change:transform}
-.layer--tori img {animation:toriGroove 7s ease-in-out infinite;transform-origin:52% 88%;will-change:transform}
+.layer--ui .ui-stage{position:absolute;inset:0;animation:floatUi 5.5s ease-in-out infinite alternate;will-change:transform}
+.layer--tori img {animation:toriGroove 3.8s ease-in-out infinite;transform-origin:52% 88%;will-change:transform}
 @keyframes floatUi{
-  from{transform:translate3d(0,-5px,0) rotate(-.22deg)}
-  to  {transform:translate3d(0, 5px,0) rotate(.22deg)}
+  from{transform:translate3d(0,-14px,0) rotate(-.65deg)}
+  to  {transform:translate3d(0, 14px,0) rotate(.65deg)}
 }
-/* v3: Tori breath + 4-beat micro groove, synced to the 7s timeline scan */
+/* v3.1: visibly lively Tori groove (±12px, ±1.6deg, 3.8s) — rock-solid fallback liveliness */
 @keyframes toriGroove{
-  0%    {transform:translate3d(0,0,0) scale(1) rotate(0deg)}
-  5.5%  {transform:translate3d(0,-4px,0) scale(1.004) rotate(-.26deg)}
-  12.5% {transform:translate3d(0,-1px,0) scale(1.002) rotate(.08deg)}
-  18.5% {transform:translate3d(0,-5px,0) scale(1.005) rotate(.26deg)}
-  25%   {transform:translate3d(0,-2px,0) scale(1.002) rotate(.04deg)}
-  31%   {transform:translate3d(0,-5px,0) scale(1.005) rotate(-.24deg)}
-  37.5% {transform:translate3d(0,-2px,0) scale(1.002) rotate(0deg)}
-  43.5% {transform:translate3d(0,-5px,0) scale(1.005) rotate(.24deg)}
-  50%   {transform:translate3d(0,-2.5px,0) scale(1.003) rotate(0deg)}
-  56%   {transform:translate3d(0,-6px,0) scale(1.006) rotate(-.2deg)}
-  62.5% {transform:translate3d(0,-2px,0) scale(1.002) rotate(0deg)}
-  68.5% {transform:translate3d(0,-5px,0) scale(1.005) rotate(.22deg)}
-  75%   {transform:translate3d(0,-2px,0) scale(1.002) rotate(0deg)}
-  81%   {transform:translate3d(0,-5px,0) scale(1.005) rotate(-.22deg)}
-  87.5% {transform:translate3d(0,-2px,0) scale(1.002) rotate(0deg)}
-  93.5% {transform:translate3d(0,-5px,0) scale(1.005) rotate(.18deg)}
-  100%  {transform:translate3d(0,0,0) scale(1) rotate(0deg)}
+  0%  {transform:translate3d(-5px,-12px,0) rotate(-1.6deg)}
+  25% {transform:translate3d(5px,-2px,0) rotate(.9deg)}
+  50% {transform:translate3d(5px,12px,0) rotate(1.6deg)}
+  75% {transform:translate3d(-5px,-2px,0) rotate(-.9deg)}
+  100%{transform:translate3d(-5px,-12px,0) rotate(-1.6deg)}
 }
 
 /* ---------- v3: live overlay in 2560x1440 image space ---------- */
@@ -114,6 +102,36 @@ nav a:hover{color:var(--cobalt-bright)}
 .card-vid--2 .card-clip::after{animation-delay:-2.9s}
 .card-vid--3 .card-clip::after{animation-delay:-5.4s}
 @keyframes cardSweep{0%{left:-80%}22%{left:140%}100%{left:140%}}
+
+/* v3.2: edited Shorts / Reels UI baked inside each card (pure CSS, shares matrix3d + clip-path) */
+.sh-ui{position:absolute;inset:0;z-index:2;pointer-events:none;color:#fff;text-align:left}
+.sh-scrim{position:absolute;left:0;right:0;bottom:0;height:46%;
+  background:linear-gradient(180deg, rgba(4,6,10,0) 0%, rgba(4,6,10,.30) 40%, rgba(4,6,10,.74) 76%, rgba(4,6,10,.92) 100%)}
+.sh-scrim--top{top:0;bottom:auto;height:22%;
+  background:linear-gradient(180deg, rgba(4,6,10,.50) 0%, rgba(4,6,10,0) 100%)}
+.sh-pill{position:absolute;top:13px;left:13px;display:inline-flex;align-items:center;gap:6px;
+  padding:4px 9px 4px 8px;border-radius:999px;background:rgba(6,9,14,.62);
+  border:1px solid rgba(255,255,255,.17);backdrop-filter:blur(5px);
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11px;font-weight:600;line-height:1;
+  letter-spacing:.08em;text-transform:uppercase;color:#eef3f9;white-space:nowrap}
+.sh-pill i{width:5px;height:5px;border-radius:50%;background:var(--cobalt-bright);box-shadow:0 0 6px rgba(91,155,255,.95)}
+.sh-cap{position:absolute;left:14px;right:14px;bottom:44px;display:flex;align-items:center;gap:7px}
+.sh-cap .sh-accent{flex:0 0 3px;height:24px;border-radius:1.5px;background:var(--cobalt-bright);box-shadow:0 0 10px rgba(59,130,246,.95)}
+.sh-cap .sh-idx{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:10px;font-weight:600;letter-spacing:.1em;
+  color:var(--cobalt-bright);text-shadow:0 1px 8px rgba(0,0,0,.85)}
+.sh-cap b{display:block;font-weight:900;font-size:25px;line-height:1.1;letter-spacing:-.02em;color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,.9), 0 2px 14px rgba(0,0,0,.75)}
+.sh-prog{position:absolute;left:14px;right:14px;bottom:14px;height:3px;border-radius:2px;
+  background:rgba(255,255,255,.24);overflow:hidden}
+.sh-prog i{display:block;width:100%;height:100%;border-radius:2px;transform-origin:0 50%;transform:scaleX(0);
+  background:linear-gradient(90deg,#8ebcff 0%,#3b82f6 100%);box-shadow:0 0 8px rgba(59,130,246,.85);
+  animation:shProg var(--sh-dur,4s) linear infinite}
+@keyframes shProg{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+/* occlusion-safe insets: card1 bottom-right cut by card2 / card3 bottom-left cut */
+.card-vid--1 .sh-cap{right:26%}
+.card-vid--1 .sh-prog{right:20%}
+.card-vid--3 .sh-cap{left:20%;right:14px}
+.card-vid--3 .sh-prog{left:20%}
 
 /* live timeline overlay — locked to the 01_ui.webp timeline panel rect */
 .tl-playhead{position:absolute;left:1626.4px;top:884.7px;width:4px;height:350.1px;--scan:677.6px;
@@ -380,6 +398,7 @@ footer a.top:hover{color:var(--cobalt-bright)}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}.marquee .track{animation:none}.rec i,.rec-chip i,.hero-meta .rec i{animation:none}
   .ui-stage,.layer--tori img,.card-clip::after,.tl-playhead,.tl-hl,.tl-wave{animation:none}
+  .sh-prog i{animation:none}
   .tl-playhead,.tl-hl,.tl-wave{display:none}
   .card-vid{display:none}
   .rv{transform:none;transition:none}
@@ -422,6 +441,12 @@ footer a.top:hover{color:var(--cobalt-bright)}
                   <source src="assets/loop_card1.mp4" type="video/mp4">
                 </video>
                 <i class="glass-edge"></i>
+                <div class="sh-ui sh-ui--1" aria-hidden="true">
+                  <i class="sh-scrim"></i><i class="sh-scrim sh-scrim--top"></i>
+                  <span class="sh-pill"><i></i>SHORTS · 0:15</span>
+                  <div class="sh-cap"><span class="sh-idx">01</span><span class="sh-accent"></span><b>바삭함 미쳤다</b></div>
+                  <div class="sh-prog" style="--sh-dur:4s"><i></i></div>
+                </div>
               </div>
             </div>
 
@@ -433,6 +458,12 @@ footer a.top:hover{color:var(--cobalt-bright)}
                   <source src="assets/loop_card2.mp4" type="video/mp4">
                 </video>
                 <i class="glass-edge"></i>
+                <div class="sh-ui sh-ui--2" aria-hidden="true">
+                  <i class="sh-scrim"></i><i class="sh-scrim sh-scrim--top"></i>
+                  <span class="sh-pill"><i></i>REELS · AI 생성</span>
+                  <div class="sh-cap"><span class="sh-idx">02</span><span class="sh-accent"></span><b>사진 한 장의 변화</b></div>
+                  <div class="sh-prog" style="--sh-dur:4s"><i></i></div>
+                </div>
               </div>
             </div>
 
@@ -444,6 +475,12 @@ footer a.top:hover{color:var(--cobalt-bright)}
                   <source src="assets/loop_card3.mp4" type="video/mp4">
                 </video>
                 <i class="glass-edge"></i>
+                <div class="sh-ui sh-ui--3" aria-hidden="true">
+                  <i class="sh-scrim"></i><i class="sh-scrim sh-scrim--top"></i>
+                  <span class="sh-pill"><i></i>BRAND · 9:16</span>
+                  <div class="sh-cap"><span class="sh-idx">03</span><span class="sh-accent"></span><b>GLOW IN 3 SEC</b></div>
+                  <div class="sh-prog" style="--sh-dur:3.5s"><i></i></div>
+                </div>
               </div>
             </div>
 
@@ -887,7 +924,7 @@ var SERVICES=[
   if (!reduce) {
     vids.forEach((v) => {
       const host = v.closest('.card-vid');
-      const ready = () => { if (host) host.classList.add('is-ready'); };
+      const ready = () => { if (host) { host.classList.add('is-ready'); const pr = host.querySelector('.sh-prog i'); if (pr) pr.style.animationDelay = (-(v.currentTime || 0)).toFixed(2) + 's'; } };
       const kick = () => {
         const pr = v.play();
         if (pr && pr.catch) pr.catch(() => {});
