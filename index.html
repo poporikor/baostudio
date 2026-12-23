@@ -450,7 +450,7 @@ var SERVICES=[
     if(!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||!msg.value.trim()){note.textContent="이름, 이메일, 문의 내용을 확인해 주세요.";return;}
     this.disabled=true;note.textContent="보내는 중입니다.";
     try{
-      var r=await fetch("https://formsubmit.co/ajax/contact@baostudio.work",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({name:name,email:email,message:msg.value,_subject:"바오 스튜디오랩 홈페이지 문의",_template:"table"})});
+      var r=await fetch("https://formsubmit.co/ajax/95278e7bf79ddabb00822054c10608b3",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({name:name,email:email,message:msg.value,_subject:"바오 스튜디오랩 홈페이지 문의",_template:"table"})});
       var j=await r.json();
       note.textContent=(r.ok&&(j.success===true||j.success==="true"))?"문의가 접수됐어요. 확인 후 답장드릴게요.":"전송을 확인하지 못했어요. 크몽이나 이메일로 문의해 주세요.";
     }catch(e){note.textContent="전송을 확인하지 못했어요. 크몽이나 이메일로 문의해 주세요.";}
