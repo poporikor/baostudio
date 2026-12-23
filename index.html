@@ -709,8 +709,6 @@ footer a.top:hover{color:var(--cobalt-bright)}
       <textarea id="msg" aria-label="문의 내용"></textarea>
       <div class="row">
         <button class="btn solid" type="button" id="sendBtn" style="padding:13px 22px;min-height:48px">이메일로 문의 보내기</button>
-        <button class="btn" type="button" id="copyBtn" style="padding:13px 22px;min-height:48px">문구 복사하기</button>
-        <a class="btn" href="https://kmong.com/@바오크리에이티브" target="_blank" rel="noopener" style="padding:13px 22px;min-height:48px;display:inline-flex;align-items:center">복사 후 크몽 열기 →</a>
       </div>
       <div class="copy-note" id="copyNote" role="status"></div>
     </div>
@@ -798,13 +796,6 @@ var SERVICES=[
       note.textContent=(r.ok&&(j.success===true||j.success==="true"))?"문의가 접수됐어요. 확인 후 답장드릴게요.":"전송을 확인하지 못했어요. 크몽이나 이메일로 문의해 주세요.";
     }catch(e){note.textContent="전송을 확인하지 못했어요. 크몽이나 이메일로 문의해 주세요.";}
     this.disabled=false;
-  });
-  document.getElementById("copyBtn").addEventListener("click",function(){
-  document.getElementById("copyBtn").addEventListener("click",function(){
-    function done(){note.textContent="복사됐어요. 크몽 메시지에 붙여넣으세요.";}
-    if(navigator.clipboard&&navigator.clipboard.writeText){
-      navigator.clipboard.writeText(msg.value).then(done,function(){msg.select();note.textContent="문구를 선택했어요. 직접 복사해 주세요.";});
-    }else{msg.select();try{document.execCommand("copy");done();}catch(e){note.textContent="문구를 선택했어요. 직접 복사해 주세요.";}}
   });
 })();
 
