@@ -9,7 +9,7 @@
 <meta name="description" content="쇼츠·릴스 컷편집, 롱폼 편집, AI 사진→영상. 스크롤을 멈추는 한 컷을 만드는 바오 스튜디오랩.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/00_bg.webp">
 <link rel="preload" as="image" href="assets/01_ui.webp">
 <link rel="preload" as="image" href="assets/02_tori.webp">
@@ -103,35 +103,70 @@ nav a:hover{color:var(--cobalt-bright)}
 .card-vid--3 .card-clip::after{animation-delay:-5.4s}
 @keyframes cardSweep{0%{left:-80%}22%{left:140%}100%{left:140%}}
 
-/* v3.2: edited Shorts / Reels UI baked inside each card (pure CSS, shares matrix3d + clip-path) */
-.sh-ui{position:absolute;inset:0;z-index:2;pointer-events:none;color:#fff;text-align:left}
-.sh-scrim{position:absolute;left:0;right:0;bottom:0;height:46%;
-  background:linear-gradient(180deg, rgba(4,6,10,0) 0%, rgba(4,6,10,.30) 40%, rgba(4,6,10,.74) 76%, rgba(4,6,10,.92) 100%)}
-.sh-scrim--top{top:0;bottom:auto;height:22%;
-  background:linear-gradient(180deg, rgba(4,6,10,.50) 0%, rgba(4,6,10,0) 100%)}
-.sh-pill{position:absolute;top:13px;left:13px;display:inline-flex;align-items:center;gap:6px;
-  padding:4px 9px 4px 8px;border-radius:999px;background:rgba(6,9,14,.62);
-  border:1px solid rgba(255,255,255,.17);backdrop-filter:blur(5px);
-  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11px;font-weight:600;line-height:1;
-  letter-spacing:.08em;text-transform:uppercase;color:#eef3f9;white-space:nowrap}
-.sh-pill i{width:5px;height:5px;border-radius:50%;background:var(--cobalt-bright);box-shadow:0 0 6px rgba(91,155,255,.95)}
-.sh-cap{position:absolute;left:14px;right:14px;bottom:44px;display:flex;align-items:center;gap:7px}
-.sh-cap .sh-accent{flex:0 0 3px;height:24px;border-radius:1.5px;background:var(--cobalt-bright);box-shadow:0 0 10px rgba(59,130,246,.95)}
-.sh-cap .sh-idx{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:10px;font-weight:600;letter-spacing:.1em;
-  color:var(--cobalt-bright);text-shadow:0 1px 8px rgba(0,0,0,.85)}
-.sh-cap b{display:block;font-weight:900;font-size:25px;line-height:1.1;letter-spacing:-.02em;color:#fff;
-  text-shadow:0 1px 2px rgba(0,0,0,.9), 0 2px 14px rgba(0,0,0,.75)}
-.sh-prog{position:absolute;left:14px;right:14px;bottom:14px;height:3px;border-radius:2px;
-  background:rgba(255,255,255,.24);overflow:hidden}
-.sh-prog i{display:block;width:100%;height:100%;border-radius:2px;transform-origin:0 50%;transform:scaleX(0);
-  background:linear-gradient(90deg,#8ebcff 0%,#3b82f6 100%);box-shadow:0 0 8px rgba(59,130,246,.85);
+/* v3.3: THREE DISTINCT edited-genre card UIs baked inside each card (pure CSS, shares matrix3d + clip-path)
+   1) 치킨 — 바이럴 유튜브 쇼츠  2) 비 오는 네온 카페 — 감성 인스타 릴스  3) 매트 블랙 세럼 — 럭셔리 브랜드 CF */
+.sh-ui{position:absolute;inset:0;z-index:2;pointer-events:none;color:#fff}
+.sh-scrim{position:absolute;left:0;right:0;bottom:0;height:40%;
+  background:linear-gradient(180deg, rgba(4,6,10,0) 0%, rgba(4,6,10,.24) 46%, rgba(4,6,10,.62) 80%, rgba(4,6,10,.86) 100%)}
+.sh-scrim--top{top:0;bottom:auto;height:20%;
+  background:linear-gradient(180deg, rgba(4,6,10,.34) 0%, rgba(4,6,10,0) 100%)}
+.sh-fill{display:block;width:100%;height:100%;border-radius:inherit;transform-origin:0 50%;transform:scaleX(0);
   animation:shProg var(--sh-dur,4s) linear infinite}
 @keyframes shProg{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+
+/* ---- Card 1 · 바이럴 유튜브 쇼츠 (Viral Food Shorts) : yellow hook bar + heavy outlined caption + yellow bar ---- */
+.c1-hook{position:absolute;top:20px;left:50%;transform:translateX(-50%);
+  display:block;padding:4px 13px 5px;border-radius:4px;background:#FACC15;color:#0A0D12;
+  font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;font-size:20px;line-height:1.08;
+  letter-spacing:-.02em;white-space:nowrap;text-align:center;
+  box-shadow:0 2px 0 rgba(10,13,18,.55), 0 6px 18px rgba(0,0,0,.38)}
+.c1-cap{position:absolute;left:18px;right:24%;bottom:44px;z-index:0;
+  font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;font-size:32px;line-height:1.04;
+  letter-spacing:-.015em;color:#fff;white-space:nowrap;
+  text-shadow:0 4px 0 rgba(10,13,18,.92), 0 6px 16px rgba(0,0,0,.72)}
+.c1-cap::before{content:attr(data-text);position:absolute;left:0;top:0;z-index:-1;white-space:nowrap;
+  color:#0A0D12;-webkit-text-stroke:7px #0A0D12;
+  text-shadow:0 4px 0 rgba(10,13,18,.92), 0 6px 16px rgba(0,0,0,.72)}
+.c1-prog{position:absolute;left:11%;right:20%;bottom:15px;height:4px;border-radius:2px;
+  background:rgba(255,255,255,.26);overflow:hidden}
+.c1-prog .sh-fill{background:linear-gradient(90deg,#FDE047 0%,#FACC15 100%);box-shadow:0 0 8px rgba(250,204,21,.9)}
+
+/* ---- Card 2 · 감성 인스타 릴스 (Cinematic Reels) : no top pill, calm serif caption, thin white timer + hairline ---- */
+.c2-scrim{height:38%;
+  background:linear-gradient(180deg, rgba(4,6,10,0) 0%, rgba(4,6,10,.16) 48%, rgba(4,6,10,.52) 100%)}
+.c2-cap{position:absolute;left:22px;right:22px;bottom:74px;text-align:center;
+  font-family:"Gowun Batang","Noto Serif KR","Batang",serif;font-weight:400;
+  color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.62), 0 0 24px rgba(0,0,0,.42)}
+.c2-cap span{display:block}
+.c2-cap .c2-a{font-size:17px;line-height:1.5;letter-spacing:.2em;padding-left:.2em;color:rgba(255,255,255,.94)}
+.c2-cap .c2-b{font-size:21px;line-height:1.55;letter-spacing:.05em;color:#fff}
+.c2-timer{position:absolute;right:18px;bottom:28px;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11px;font-weight:400;line-height:1;
+  letter-spacing:.12em;color:rgba(255,255,255,.78);text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.c2-prog{position:absolute;left:18px;right:18px;bottom:18px;height:1px;background:rgba(255,255,255,.26);overflow:hidden}
+.c2-prog .sh-fill{background:#fff;opacity:.94;box-shadow:0 0 6px rgba(255,255,255,.7)}
+
+/* ---- Card 3 · 럭셔리 브랜드 CF (Luxury Brand Film) : hairline tag + right-aligned editorial GLOW, zero box/yellow ---- */
+.c3-tag{position:absolute;top:18px;right:18px;text-align:right;white-space:nowrap;
+  font-family:"Archivo",sans-serif;font-weight:500;font-size:10px;line-height:1;letter-spacing:.3em;
+  text-transform:uppercase;color:rgba(255,255,255,.86);
+  padding-bottom:7px;border-bottom:1px solid rgba(255,255,255,.36);text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.c3-title{position:absolute;left:22%;right:18px;bottom:52px;text-align:right}
+.c3-glow{display:block;font-family:"Archivo",sans-serif;font-weight:500;font-size:46px;line-height:.92;
+  letter-spacing:.13em;margin-right:-.13em;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+.c3-sub{display:block;margin-top:9px;margin-right:-.42em;
+  font-family:"Archivo",sans-serif;font-weight:500;font-size:11px;line-height:1;letter-spacing:.42em;
+  color:rgba(255,255,255,.88);text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.c3-sub b{font-weight:700;color:var(--cobalt-bright)}
+.c3-prog{position:absolute;left:22%;right:18px;bottom:18px;height:1px;background:rgba(255,255,255,.2);overflow:hidden}
+.c3-prog .sh-fill{background:linear-gradient(90deg, rgba(255,255,255,.5) 0%, #fff 100%);opacity:.95}
+.c3-dot{position:absolute;right:15px;bottom:16.5px;width:4px;height:4px;border-radius:50%;
+  background:var(--cobalt-bright);box-shadow:0 0 7px rgba(91,155,255,.95)}
 /* occlusion-safe insets: card1 bottom-right cut by card2 / card3 bottom-left cut */
-.card-vid--1 .sh-cap{right:26%}
-.card-vid--1 .sh-prog{right:20%}
-.card-vid--3 .sh-cap{left:20%;right:14px}
-.card-vid--3 .sh-prog{left:20%}
+.card-vid--1 .c1-cap{right:24%}
+.card-vid--1 .c1-prog{right:20%}
+.card-vid--3 .c3-title{left:22%;right:18px}
+.card-vid--3 .c3-prog{left:22%}
 
 /* live timeline overlay — locked to the 01_ui.webp timeline panel rect */
 .tl-playhead{position:absolute;left:1626.4px;top:884.7px;width:4px;height:350.1px;--scan:677.6px;
@@ -398,7 +433,7 @@ footer a.top:hover{color:var(--cobalt-bright)}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}.marquee .track{animation:none}.rec i,.rec-chip i,.hero-meta .rec i{animation:none}
   .ui-stage,.layer--tori img,.card-clip::after,.tl-playhead,.tl-hl,.tl-wave{animation:none}
-  .sh-prog i{animation:none}
+  .sh-fill{animation:none}
   .tl-playhead,.tl-hl,.tl-wave{display:none}
   .card-vid{display:none}
   .rv{transform:none;transition:none}
@@ -442,10 +477,10 @@ footer a.top:hover{color:var(--cobalt-bright)}
                 </video>
                 <i class="glass-edge"></i>
                 <div class="sh-ui sh-ui--1" aria-hidden="true">
-                  <i class="sh-scrim"></i><i class="sh-scrim sh-scrim--top"></i>
-                  <span class="sh-pill"><i></i>SHORTS · 0:15</span>
-                  <div class="sh-cap"><span class="sh-idx">01</span><span class="sh-accent"></span><b>바삭함 미쳤다</b></div>
-                  <div class="sh-prog" style="--sh-dur:4s"><i></i></div>
+                  <i class="sh-scrim"></i>
+                  <div class="c1-hook">오늘 야식 정답</div>
+                  <div class="c1-cap" data-text="바삭함 미쳤다">바삭함 미쳤다</div>
+                  <div class="c1-prog"><i class="sh-fill" style="--sh-dur:4s"></i></div>
                 </div>
               </div>
             </div>
@@ -459,10 +494,10 @@ footer a.top:hover{color:var(--cobalt-bright)}
                 </video>
                 <i class="glass-edge"></i>
                 <div class="sh-ui sh-ui--2" aria-hidden="true">
-                  <i class="sh-scrim"></i><i class="sh-scrim sh-scrim--top"></i>
-                  <span class="sh-pill"><i></i>REELS · AI 생성</span>
-                  <div class="sh-cap"><span class="sh-idx">02</span><span class="sh-accent"></span><b>사진 한 장의 변화</b></div>
-                  <div class="sh-prog" style="--sh-dur:4s"><i></i></div>
+                  <i class="sh-scrim c2-scrim"></i>
+                  <div class="c2-cap"><span class="c2-a">비 오는 밤,</span><span class="c2-b">사진 한 장의 변화</span></div>
+                  <div class="c2-timer">0:04</div>
+                  <div class="c2-prog"><i class="sh-fill" style="--sh-dur:4s"></i></div>
                 </div>
               </div>
             </div>
@@ -477,9 +512,10 @@ footer a.top:hover{color:var(--cobalt-bright)}
                 <i class="glass-edge"></i>
                 <div class="sh-ui sh-ui--3" aria-hidden="true">
                   <i class="sh-scrim"></i><i class="sh-scrim sh-scrim--top"></i>
-                  <span class="sh-pill"><i></i>BRAND · 9:16</span>
-                  <div class="sh-cap"><span class="sh-idx">03</span><span class="sh-accent"></span><b>GLOW IN 3 SEC</b></div>
-                  <div class="sh-prog" style="--sh-dur:3.5s"><i></i></div>
+                  <div class="c3-tag">NO.03 — SERUM</div>
+                  <div class="c3-title"><span class="c3-glow">GLOW</span><span class="c3-sub">IN <b>3</b> SEC</span></div>
+                  <div class="c3-prog"><i class="sh-fill" style="--sh-dur:3.5s"></i></div>
+                  <i class="c3-dot"></i>
                 </div>
               </div>
             </div>
@@ -924,7 +960,7 @@ var SERVICES=[
   if (!reduce) {
     vids.forEach((v) => {
       const host = v.closest('.card-vid');
-      const ready = () => { if (host) { host.classList.add('is-ready'); const pr = host.querySelector('.sh-prog i'); if (pr) pr.style.animationDelay = (-(v.currentTime || 0)).toFixed(2) + 's'; } };
+      const ready = () => { if (host) { host.classList.add('is-ready'); const pr = host.querySelector('.sh-fill'); if (pr) pr.style.animationDelay = (-(v.currentTime || 0)).toFixed(2) + 's'; } };
       const kick = () => {
         const pr = v.play();
         if (pr && pr.catch) pr.catch(() => {});
