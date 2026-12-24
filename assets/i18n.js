@@ -46,7 +46,7 @@ var T={
 'hero.sub':['<strong>BAO Studio Labs</strong> runs planning, storyboard, production and delivery as one flow to make screens that are hard to pass by.','<strong>BAO Studio Labs</strong>は企画・絵コンテ・制作・納品をひとつの流れでつなぎ、素通りできない画面をつくります。','<strong>BAO Studio Labs</strong> gộp lên ý tưởng, storyboard, sản xuất và bàn giao thành một mạch để tạo nên những khung hình khó lướt qua.','Pinag-iisa ng <strong>BAO Studio Labs</strong> ang pagpaplano, storyboard, produksiyon, at delivery para sa mga eksenang mahirap lampasan.'],
 'hero.see':['See the work ↓','制作内容を見る ↓','Xem dịch vụ ↓','Tingnan ang gawa ↓'],
 'hero.make':['Draft an inquiry','問い合わせ文を作る','Soạn tin hỏi','Gumawa ng mensahe'],
-'hero.example':['Example image · Concept frame ·','例・イメージ画像 · Concept frame ·','Ví dụ minh họa · Concept frame ·','Halimbawa · Concept frame ·'],
+'hero.example':['Example image · Concept frame','例・イメージ画像 · Concept frame','Ví dụ minh họa · Concept frame','Halimbawa · Concept frame'],
 'mq.1':['Short-form editing','ショート編集','Dựng video ngắn','Short-form editing'],
 'mq.2':['Long-form editing','長尺編集','Dựng video dài','Long-form editing'],
 'mq.3':['AI photo→video','AI 写真→動画','AI ảnh→video','AI larawan→video'],
