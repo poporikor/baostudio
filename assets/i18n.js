@@ -191,8 +191,28 @@ function set(next){
   document.dispatchEvent(new Event('langchange'));
 }
 
-function detect(){
+var picked=false, BY_COUNTRY={KR:'ko',JP:'ja',VN:'vi',PH:'tl'};
+
+function saved(){
   try{var s=localStorage.getItem('bao-lang'); if(LANGS.indexOf(s)>-1) return s;}catch(e){}
+  return null;
+}
+
+/* 접속 국가는 화면을 먼저 그린 뒤 반영한다. 늦은 응답은 버리고, 자동 선택은 저장하지 않는다. */
+function byCountry(){
+  if(saved()||!window.fetch) return;
+  var from=Date.now();
+  fetch('https://app.baostudio.work/api/geo',{cache:'no-store'})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      var next=BY_COUNTRY[d.country];
+      if(next&&next!==lang&&!picked&&Date.now()-from<1500) set(next);
+    })
+    .catch(function(){});
+}
+
+function detect(){
+  var s=saved(); if(s) return s;
   var prefs=navigator.languages||[navigator.language||''];
   for(var i=0;i<prefs.length;i++){
     var c=String(prefs[i]).toLowerCase().split('-')[0];
@@ -206,10 +226,12 @@ window.I18N={
   t:t, apply:apply,
   init:function(){
     document.getElementById('langSel').addEventListener('change',function(){
+      picked=true;
       try{localStorage.setItem('bao-lang',this.value);}catch(e){}
       set(this.value);
     });
     set(detect());
+    byCountry();
   }
 };
 })();
