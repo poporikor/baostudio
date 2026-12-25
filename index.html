@@ -18,7 +18,7 @@
   --ink:#07090d; --charcoal:#25282e; --panel:#0d1016;
   --cobalt:#3b82f6; --cobalt-deep:#0038b8; --cobalt-bright:#5b9bff;
   --paper:#f4f6f8; --muted:#9aa3ae; --line:rgba(244,246,248,.16);
-  --pad:clamp(20px,4.5vw,56px);
+  --pad:clamp(16px,4.5vw,56px);
   --gutter:max(var(--pad),calc((100vw - 1280px)/2));
   --mono:"IBM Plex Mono",ui-monospace,monospace;
 }
@@ -35,30 +35,35 @@ a{color:inherit}
 .en{font-family:"Archivo",sans-serif}
 
 /* ---------- header ---------- */
-header{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;gap:28px;
+header{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;gap:24px;
   padding:12px var(--gutter);background:rgba(7,9,13,.88);
   border-bottom:1px solid rgba(244,246,248,.08);backdrop-filter:blur(10px)}
-.brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-height:44px}
-.brand img{height:40px;width:auto}
-.brand .name{font-weight:900;font-size:18px;letter-spacing:-.02em;line-height:1.05}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-height:44px;flex:none}
+.brand img{height:40px;width:auto;flex:none}
+.brand .name{font-weight:900;font-size:18px;letter-spacing:-.02em;line-height:1.05;white-space:nowrap}
 .brand .name small{display:block;font-family:"Archivo",sans-serif;font-weight:700;font-size:12px;letter-spacing:.1em;color:var(--muted);margin-top:3px}
 nav{margin-left:auto;display:flex;gap:30px}
 nav a{text-decoration:none;font-size:14px;font-weight:700;color:#cfd6de;padding:12px 2px}
 nav a:hover{color:var(--cobalt-bright)}
-.cta{margin-left:4px;border:1.5px solid var(--cobalt);color:var(--cobalt-bright);text-decoration:none;
-  font-size:13.5px;font-weight:700;padding:12px 18px;white-space:nowrap;transition:.2s}
+nav .nav-cta{display:none}
+.cta{margin-left:4px;display:inline-flex;align-items:center;justify-content:center;height:44px;
+  border:1.5px solid var(--cobalt);color:var(--cobalt-bright);text-decoration:none;
+  font-size:13.5px;font-weight:700;padding:0 18px;line-height:1;white-space:nowrap;flex:none;transition:.2s}
 .cta:hover{background:var(--cobalt);color:#fff}
 .menu-btn{display:none}
 @media(max-width:820px){
-  .menu-btn{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;background:none;border:1px solid var(--line);color:var(--paper);cursor:pointer}
+  header{gap:8px}
+  .brand{order:1;min-width:0}
+  .lang{order:2;margin-left:auto;height:44px;min-width:44px;padding:0 10px;border:1px solid var(--line)}
+  .cta{order:3;margin-left:0;height:44px;padding:0 14px}
+  .menu-btn{order:4;display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;background:none;border:1px solid var(--line);color:var(--paper);cursor:pointer}
   .menu-btn i,.menu-btn i::before,.menu-btn i::after{display:block;width:18px;height:2px;background:currentColor}
   .menu-btn i{position:relative}
   .menu-btn i::before,.menu-btn i::after{content:"";position:absolute;left:0;top:-6px}
   .menu-btn i::after{top:6px}
-  nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:0;padding:4px var(--gutter) 12px;background:#07090d;border-bottom:1px solid var(--line)}
+  nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:0;padding:4px var(--gutter) 14px;background:#07090d;border-bottom:1px solid var(--line)}
   nav.open{display:flex}
   nav a{font-size:16px;padding:14px 2px}
-  .cta{margin-left:auto}
 }
 
 /* ---------- hero (v3: parallax + live loops + live timeline) ---------- */
@@ -307,7 +312,7 @@ nav a:hover{color:var(--cobalt-bright)}
   .hero,section.hero{height:100svh}
   .scene-shade--scroll{display:none}
 }
-@media(max-width:560px){header{gap:8px}header .brand{gap:6px}header .brand .name{white-space:nowrap;font-size:14px}header .brand .name small{display:none}header .cta{padding:12px 8px;font-size:13px}}
+/* header mobile tweaks consolidated in i18n section below */
 
 /* 12px badges wrap inside their own half instead of colliding */
 .ba-stage .ba-badge{max-width:calc(50% - 16px);white-space:normal;line-height:1.2;letter-spacing:.02em}
@@ -518,6 +523,13 @@ h2.big .blue{color:var(--cobalt)}
 .inquiry textarea{width:100%;min-height:208px;resize:vertical;background:var(--ink);color:var(--paper);
   border:1px solid var(--line);padding:16px;font-family:inherit;font-size:15px;line-height:1.75}
 .inquiry .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+#contact .hero-actions .btn{justify-content:center}
+@media(max-width:560px){
+  #contact .hero-actions{flex-direction:column;align-items:stretch}
+  #contact .hero-actions .btn{width:100%}
+  .inquiry .row{flex-direction:column;align-items:stretch}
+  .inquiry .row .btn{width:100%;justify-content:center}
+}
 .copy-note{font-size:13px;color:var(--cobalt-bright);min-height:20px;margin-top:12px;font-weight:700}
 
 /* footer */
@@ -552,18 +564,31 @@ footer a.top:hover{color:var(--cobalt-bright)}
 }
 
 /* ---------- i18n ---------- */
-.lang{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px;
-  font-size:13px;font-weight:700;color:#cfd6de;white-space:nowrap;cursor:pointer}
-.lang i{font-style:normal;font-size:12px}
-.lang select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;font-size:16px}
+.lang{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;min-width:44px;padding:0 10px;
+  font-size:13px;font-weight:700;color:#cfd6de;white-space:nowrap;cursor:pointer;flex:none}
+.lang i{font-style:normal;font-size:12px;line-height:1}
+.lang select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 .lang select option{color:#000;background:#fff}
 .lang:focus-within{outline:2px solid var(--cobalt)}
 .lang-code{display:none}
 .ex{margin-right:6px}
 html[lang=ko] .ex{display:none}
-@media(max-width:820px){.lang{margin-left:auto}.cta{margin-left:0}header{gap:12px}}
-@media(max-width:560px){.lang-full{display:none}.lang-code{display:inline}
-  .brand .name{font-size:15px}.brand img{height:34px}.cta{padding:12px 11px}}
+@media(max-width:560px){
+  .lang-full{display:none}.lang-code{display:inline}
+  header{gap:6px}
+  header .brand{gap:6px}
+  header .brand img{height:30px}
+  header .brand .name{font-size:13.5px;white-space:nowrap}
+  header .brand .name small{display:none}
+  header .lang{padding:0 7px;gap:4px;font-size:12px}
+  header .cta{padding:0 9px;font-size:12px}
+}
+@media(max-width:359px){
+  header>.cta{display:none}
+  nav .nav-cta{display:inline-flex;align-items:center;justify-content:center;margin-top:8px;min-height:48px;padding:0 16px;
+    border:1.5px solid var(--cobalt);color:var(--cobalt-bright);font-size:14px;font-weight:700;text-decoration:none}
+  nav .nav-cta:hover{background:var(--cobalt);color:#fff}
+}
 /* Korean display faces lack Japanese/Vietnamese glyphs */
 html[lang=ja] .mono{font-family:"IBM Plex Mono","Noto Sans JP",monospace}
 html[lang=vi] .mono{font-family:"Noto Sans",sans-serif}
@@ -589,6 +614,7 @@ html:not([lang=ko]) .hero h1{font-size:clamp(34px,min(3.8vw,5.4vh),60px)}
     <a href="#pov" data-i18n="nav.pov">시선</a>
     <a href="#work" data-i18n="nav.work">작업</a>
     <a href="#process" data-i18n="nav.process">진행 방식</a>
+    <a class="nav-cta" href="https://kmong.com/@바오크리에이티브" target="_blank" rel="noopener" data-i18n="nav.cta">작업 문의 →</a>
   </nav>
   <label class="lang"><span class="lang-full" id="langName" aria-hidden="true">한국어</span><span class="lang-code" id="langCode" aria-hidden="true">KO</span><i aria-hidden="true">▾</i>
     <select id="langSel" aria-label="Language"><option value="ko" lang="ko">한국어</option><option value="en" lang="en">English</option><option value="ja" lang="ja">日本語</option><option value="vi" lang="vi">Tiếng Việt</option><option value="tl" lang="tl">Tagalog</option></select></label>
