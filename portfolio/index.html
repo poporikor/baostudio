@@ -13,6 +13,20 @@
   header a{color:#fff;text-decoration:none;font-weight:800;letter-spacing:.18em;font-size:15px}
   header span{color:#888;font-size:12px;letter-spacing:.3em}
   h1{max-width:1400px;margin:0 auto;padding:10px 28px 20px;font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:.02em}
+  .contact{max-width:1400px;width:100%;margin:0 auto;padding:0 28px 34px}
+  .contact-card{background:#141414;border:1px solid #262626;border-radius:16px;padding:24px}
+  .contact h2{font-size:20px;font-weight:800;margin-bottom:6px}
+  .contact p{font-size:14px;color:#a8a8a8;line-height:1.6;margin-bottom:18px;word-break:keep-all}
+  .contact form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .contact input,.contact textarea{width:100%;background:#0d0d0d;border:1px solid #2c2c2c;border-radius:10px;color:#f5f5f5;padding:13px 14px;font:inherit;font-size:15px;outline:none}
+  .contact input:focus,.contact textarea:focus{border-color:#666}
+  .contact textarea{grid-column:1/-1;min-height:110px;resize:vertical;line-height:1.6}
+  .contact button{grid-column:1/-1;padding:14px;border:0;border-radius:10px;background:#fff;color:#000;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+  .contact button:hover{background:#e5e5e5}
+  .contact button:disabled{opacity:.55;cursor:default}
+  .contact-status{grid-column:1/-1;font-size:14px;line-height:1.6;display:none}
+  .contact-status.ok{display:block;color:#7ee2a0}
+  .contact-status.err{display:block;color:#ff9c9c}
   .grid{max-width:1400px;width:100%;margin:0 auto;padding:0 28px 48px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:26px 20px;align-items:start}
   .card{min-width:0;max-width:100%}
   .thumb{position:relative;aspect-ratio:9/16;background:#000;border-radius:14px;overflow:hidden;cursor:pointer;border:0;width:100%;max-width:100%;display:block;padding:0}
@@ -43,6 +57,9 @@
   @media(max-width:640px){
     .grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 14px 40px;gap:20px 10px}
     header,h1,footer{padding-left:14px;padding-right:14px}
+    .contact{padding:0 14px 28px}
+    .contact-card{padding:18px 16px}
+    .contact form{grid-template-columns:1fr}
     .thumb{border-radius:10px}
     .title{font-size:13.5px;word-break:break-all}
     .play i{width:44px;height:44px}
@@ -53,6 +70,21 @@
 <body>
 <header><a href="/">BAO STUDIO</a><span>PORTFOLIO</span></header>
 <h1>포트폴리오</h1>
+
+<section class="contact" aria-labelledby="contactTitle">
+  <div class="contact-card">
+    <h2 id="contactTitle">메시지 보내기</h2>
+    <p>작업 문의나 궁금한 점을 남겨주세요. 보내주신 내용은 이메일로 전달됩니다.</p>
+    <form id="contactForm">
+      <input type="text" name="name" placeholder="이름" autocomplete="name" required>
+      <input type="email" name="email" placeholder="답장받을 이메일" autocomplete="email" required>
+      <textarea name="message" placeholder="문의 내용을 적어주세요" required></textarea>
+      <button type="submit" id="contactSubmit">메시지 보내기</button>
+      <div class="contact-status" id="contactStatus" role="status"></div>
+    </form>
+  </div>
+</section>
+
 <main class="grid" id="grid"></main>
 <footer>© BAO STUDIO</footer>
 
@@ -131,6 +163,43 @@ const notice=document.getElementById('notice');
 document.getElementById('noticeClose').addEventListener('click',()=>notice.close());
 notice.addEventListener('click',e=>{if(e.target===notice)notice.close();});
 if(typeof notice.showModal==='function')notice.showModal();
+
+const contactForm=document.getElementById('contactForm');
+const contactSubmit=document.getElementById('contactSubmit');
+const contactStatus=document.getElementById('contactStatus');
+contactForm.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const data=new FormData(contactForm);
+  contactSubmit.disabled=true;
+  contactSubmit.textContent='보내는 중...';
+  contactStatus.className='contact-status';
+  contactStatus.textContent='';
+  try{
+    const res=await fetch('https://formsubmit.co/ajax/contact@baostudio.work',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({
+        name:data.get('name'),
+        email:data.get('email'),
+        message:data.get('message'),
+        _subject:'[BAO STUDIO] 포트폴리오 문의',
+        _template:'table',
+        _captcha:'false'
+      })
+    });
+    const result=await res.json().catch(()=>({}));
+    if(!res.ok||result.success==='false')throw new Error(result.message||'send failed');
+    contactForm.reset();
+    contactStatus.className='contact-status ok';
+    contactStatus.textContent='메시지가 전송됐습니다. 확인 후 답장드리겠습니다.';
+  }catch(err){
+    contactStatus.className='contact-status err';
+    contactStatus.textContent='전송에 실패했습니다. 잠시 후 다시 시도하거나 contact@baostudio.work 로 직접 메일을 보내주세요.';
+  }finally{
+    contactSubmit.disabled=false;
+    contactSubmit.textContent='메시지 보내기';
+  }
+});
 </script>
 </body>
 </html>
