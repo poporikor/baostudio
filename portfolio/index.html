@@ -22,10 +22,13 @@
   .contact h2{font-size:20px;font-weight:800;margin-bottom:6px}
   #contactClose{flex:0 0 auto;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:19px;line-height:1;cursor:pointer}
   .contact p{font-size:14px;color:#a8a8a8;line-height:1.6;margin-bottom:18px;word-break:keep-all}
-  .contact form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .contact form{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative}
   .contact input,.contact textarea{width:100%;background:#0d0d0d;border:1px solid #2c2c2c;border-radius:10px;color:#f5f5f5;padding:13px 14px;font:inherit;font-size:15px;outline:none}
   .contact input:focus,.contact textarea:focus{border-color:#666}
   .contact textarea{grid-column:1/-1;min-height:130px;resize:vertical;line-height:1.6}
+  .hp{position:absolute;left:-9999px;top:auto;width:1px;height:1px;opacity:0;overflow:hidden}
+  .quiz{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:14px;color:#c9c9c9}
+  .quiz input{width:90px;flex:0 0 auto;text-align:center}
   .contact button[type=submit]{grid-column:1/-1;padding:14px;border:0;border-radius:10px;background:#fff;color:#000;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
   .contact button[type=submit]:hover{background:#e5e5e5}
   .contact button[type=submit]:disabled{opacity:.55;cursor:default}
@@ -89,10 +92,12 @@
       <button type="button" id="contactClose" aria-label="닫기">×</button>
     </div>
     <p>작업 문의나 궁금한 점을 남겨주세요. 보내주신 내용은 이메일로 전달됩니다.</p>
-    <form id="contactForm">
-      <input type="text" name="name" placeholder="이름" autocomplete="name" required>
-      <input type="email" name="email" placeholder="답장받을 이메일" autocomplete="email" required>
-      <textarea name="message" placeholder="문의 내용을 적어주세요" required></textarea>
+    <form id="contactForm" novalidate>
+      <input type="text" name="name" placeholder="이름" autocomplete="name" maxlength="50" required>
+      <input type="email" name="email" placeholder="답장받을 이메일" autocomplete="email" maxlength="100" required>
+      <textarea name="message" placeholder="문의 내용을 적어주세요" minlength="5" maxlength="2000" required></textarea>
+      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="quiz"><span id="quizQuestion">자동입력 방지 확인</span><input type="text" id="quizAnswer" inputmode="numeric" autocomplete="off" placeholder="정답" required></label>
       <button type="submit" id="contactSubmit">메시지 보내기</button>
       <div class="contact-status" id="contactStatus" role="status"></div>
     </form>
@@ -179,7 +184,26 @@ const contactDialog=document.getElementById('contactDialog');
 const contactForm=document.getElementById('contactForm');
 const contactSubmit=document.getElementById('contactSubmit');
 const contactStatus=document.getElementById('contactStatus');
+const quizQuestion=document.getElementById('quizQuestion');
+const quizAnswer=document.getElementById('quizAnswer');
+let contactOpenedAt=0;
+let quizExpected=null;
+function newQuiz(){
+  const a=2+Math.floor(Math.random()*8);
+  const b=2+Math.floor(Math.random()*8);
+  quizExpected=a+b;
+  quizQuestion.textContent='자동입력 방지: '+a+' + '+b+' = ?';
+  quizAnswer.value='';
+}
+function showStatus(ok,text){
+  contactStatus.className='contact-status '+(ok?'ok':'err');
+  contactStatus.textContent=text;
+}
 document.getElementById('contactOpen').addEventListener('click',()=>{
+  contactOpenedAt=Date.now();
+  newQuiz();
+  contactStatus.className='contact-status';
+  contactStatus.textContent='';
   if(typeof contactDialog.showModal==='function')contactDialog.showModal();
 });
 document.getElementById('contactClose').addEventListener('click',()=>contactDialog.close());
@@ -187,6 +211,20 @@ contactDialog.addEventListener('click',e=>{if(e.target===contactDialog)contactDi
 contactForm.addEventListener('submit',async e=>{
   e.preventDefault();
   const data=new FormData(contactForm);
+  const name=String(data.get('name')||'').trim();
+  const email=String(data.get('email')||'').trim();
+  const message=String(data.get('message')||'').trim();
+  if(data.get('_honey')){showStatus(true,'메시지가 전송됐습니다. 확인 후 답장드리겠습니다.');contactForm.reset();return;}
+  if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||message.length<5){showStatus(false,'이름, 이메일, 문의 내용을 올바르게 입력해 주세요.');return;}
+  if(Date.now()-contactOpenedAt<3000){showStatus(false,'너무 빠르게 전송됐습니다. 잠시 후 다시 눌러주세요.');return;}
+  if(parseInt(quizAnswer.value,10)!==quizExpected){showStatus(false,'자동입력 방지 정답이 맞지 않습니다. 다시 확인해 주세요.');newQuiz();return;}
+  if((message.match(/https?:\/\//gi)||[]).length>1){showStatus(false,'링크는 하나까지만 넣을 수 있습니다.');return;}
+  let log=[];
+  try{log=JSON.parse(localStorage.getItem('baoContactLog')||'[]');}catch(err){log=[];}
+  const now=Date.now();
+  log=log.filter(t=>now-t<3600000);
+  if(log.length&&now-log[log.length-1]<60000){showStatus(false,'연속 전송은 제한됩니다. 1분 뒤 다시 시도해 주세요.');return;}
+  if(log.length>=3){showStatus(false,'전송 횟수가 많습니다. 1시간 뒤 다시 시도해 주세요.');return;}
   contactSubmit.disabled=true;
   contactSubmit.textContent='보내는 중...';
   contactStatus.className='contact-status';
@@ -196,22 +234,26 @@ contactForm.addEventListener('submit',async e=>{
       method:'POST',
       headers:{'Content-Type':'application/json','Accept':'application/json'},
       body:JSON.stringify({
-        name:data.get('name'),
-        email:data.get('email'),
-        message:data.get('message'),
+        name:name,
+        email:email,
+        message:message,
+        _honey:'',
         _subject:'[BAO STUDIO] 포트폴리오 문의',
         _template:'table',
-        _captcha:'false'
+        _captcha:'false',
+        _blacklist:'카지노,바카라,대출,viagra,casino,bitcoin,코인투자,성인사이트,텔레그램홍보,먹튀'
       })
     });
     const result=await res.json().catch(()=>({}));
     if(!res.ok||result.success==='false')throw new Error(result.message||'send failed');
+    log.push(now);
+    try{localStorage.setItem('baoContactLog',JSON.stringify(log));}catch(err){}
     contactForm.reset();
-    contactStatus.className='contact-status ok';
-    contactStatus.textContent='메시지가 전송됐습니다. 확인 후 답장드리겠습니다.';
+    newQuiz();
+    contactOpenedAt=Date.now();
+    showStatus(true,'메시지가 전송됐습니다. 확인 후 답장드리겠습니다.');
   }catch(err){
-    contactStatus.className='contact-status err';
-    contactStatus.textContent='전송에 실패했습니다. 잠시 후 다시 시도하거나 contact@baostudio.work 로 직접 메일을 보내주세요.';
+    showStatus(false,'전송에 실패했습니다. 잠시 후 다시 시도하거나 contact@baostudio.work 로 직접 메일을 보내주세요.');
   }finally{
     contactSubmit.disabled=false;
     contactSubmit.textContent='메시지 보내기';
