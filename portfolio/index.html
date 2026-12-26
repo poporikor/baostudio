@@ -22,24 +22,31 @@
   .play i{width:58px;height:58px;border-radius:50%;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;transition:transform .2s ease,background .2s ease}
   .thumb:hover .play i{transform:scale(1.1);background:rgba(229,9,20,.9)}
   .play svg{width:22px;height:22px;fill:#fff;margin-left:3px}
-  .thumb iframe{position:absolute;inset:0;width:100%;height:100%;max-width:100%;border:0;background:#000}
   .title{margin-top:11px;font-size:15px;font-weight:600;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
   .sub{margin-top:3px;font-size:12.5px;color:#8a8a8a}
   footer{max-width:1400px;margin:0 auto;padding:0 28px 36px;color:#666;font-size:12px;letter-spacing:.12em}
   dialog{margin:auto;border:0;border-radius:16px;padding:0;max-width:min(400px,calc(100vw - 40px));background:#171717;color:#f5f5f5;box-shadow:0 24px 60px rgba(0,0,0,.6)}
-  dialog::backdrop{background:rgba(0,0,0,.72)}
+  dialog::backdrop{background:rgba(0,0,0,.82)}
   .popup{padding:28px 26px 22px;text-align:center}
   .popup .icon{font-size:30px;margin-bottom:12px}
   .popup h2{font-size:18px;margin-bottom:10px}
   .popup p{font-size:14px;line-height:1.7;color:#c9c9c9;word-break:keep-all}
   .popup button{margin-top:20px;width:100%;padding:13px;border:0;border-radius:10px;background:#fff;color:#000;font-size:15px;font-weight:700;cursor:pointer}
   .popup button:hover{background:#e5e5e5}
+  #player{max-width:100vw;max-height:100dvh;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+  #player::backdrop{background:rgba(0,0,0,.92)}
+  .player-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 2px 10px;color:#fff}
+  .player-head strong{font-size:15px;font-weight:700;overflow-wrap:anywhere}
+  #playerClose{flex:0 0 auto;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+  .player-box{--rw:.5625;position:relative;width:min(94vw,calc((100dvh - 96px)*var(--rw)));aspect-ratio:9/16;background:#000;border-radius:12px;overflow:hidden;margin:0 auto}
+  .player-box iframe{position:absolute;inset:0;width:100%;height:100%;max-width:100%;border:0;background:#000;display:block}
   @media(max-width:640px){
     .grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 14px 40px;gap:20px 10px}
     header,h1,footer{padding-left:14px;padding-right:14px}
     .thumb{border-radius:10px}
     .title{font-size:13.5px;word-break:break-all}
     .play i{width:44px;height:44px}
+    .player-box{width:min(100vw,calc((100dvh - 96px)*var(--rw)));border-radius:0}
   }
 </style>
 </head>
@@ -58,6 +65,11 @@
   </div>
 </dialog>
 
+<dialog id="player" aria-label="영상 재생">
+  <div class="player-head"><strong id="playerTitle"></strong><button id="playerClose" type="button" aria-label="닫기">×</button></div>
+  <div class="player-box" id="playerBox"></div>
+</dialog>
+
 <script>
 const VIDEOS=[
   {title:'토리 EP.02',id:'1bNIiFW4L-GQG4IZUVCh_dCbKjhuADkiG'},
@@ -69,16 +81,34 @@ const VIDEOS=[
   {title:'유튜브 여행 쇼츠',id:'18h5HdPw8G2UCwmQbWXMQmDVyObxAg0KP'}
 ];
 const grid=document.getElementById('grid');
-let playing=null;
+const player=document.getElementById('player');
+const playerBox=document.getElementById('playerBox');
+const playerTitle=document.getElementById('playerTitle');
 function fitRatio(img){
   if(img.naturalWidth&&img.naturalHeight){
     img.parentElement.style.aspectRatio=img.naturalWidth+'/'+img.naturalHeight;
+    img.parentElement.dataset.rw=img.naturalWidth/img.naturalHeight;
+    img.parentElement.dataset.ratio=img.naturalWidth+'/'+img.naturalHeight;
   }
 }
 function thumbHTML(v){
   return '<img loading="lazy" alt="'+v.title+' 썸네일" src="https://drive.google.com/thumbnail?id='+v.id+'&sz=w800" onload="fitRatio(this)" onerror="this.remove()">'
     +'<span class="play"><i><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i></span>';
 }
+function openPlayer(v,btn){
+  playerTitle.textContent=v.title;
+  playerBox.style.aspectRatio=btn.dataset.ratio||'9/16';
+  playerBox.style.setProperty('--rw',btn.dataset.rw||'.5625');
+  playerBox.innerHTML='<iframe src="https://drive.google.com/file/d/'+v.id+'/preview?autoplay=1" allow="autoplay; fullscreen" allowfullscreen title="'+v.title+'"></iframe>';
+  if(typeof player.showModal==='function')player.showModal();
+}
+function closePlayer(){
+  playerBox.innerHTML='';
+  if(player.open)player.close();
+}
+document.getElementById('playerClose').addEventListener('click',closePlayer);
+player.addEventListener('click',e=>{if(e.target===player)closePlayer();});
+player.addEventListener('close',()=>{playerBox.innerHTML='';});
 VIDEOS.forEach(v=>{
   const card=document.createElement('article');
   card.className='card';
@@ -93,12 +123,7 @@ VIDEOS.forEach(v=>{
   const sub=document.createElement('div');
   sub.className='sub';
   sub.textContent='BAO STUDIO';
-  btn.addEventListener('click',()=>{
-    if(playing&&playing.btn!==btn){playing.btn.innerHTML=thumbHTML(playing.v);}
-    if(playing&&playing.btn===btn)return;
-    btn.innerHTML='<iframe src="https://drive.google.com/file/d/'+v.id+'/preview?autoplay=1" allow="autoplay; fullscreen" allowfullscreen title="'+v.title+'"></iframe>';
-    playing={btn:btn,v:v};
-  });
+  btn.addEventListener('click',()=>openPlayer(v,btn));
   card.append(btn,title,sub);
   grid.appendChild(card);
 });
