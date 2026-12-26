@@ -12,18 +12,23 @@
   header{display:flex;align-items:baseline;justify-content:space-between;padding:22px 28px 6px;max-width:1400px;margin:0 auto}
   header a{color:#fff;text-decoration:none;font-weight:800;letter-spacing:.18em;font-size:15px}
   header span{color:#888;font-size:12px;letter-spacing:.3em}
-  h1{max-width:1400px;margin:0 auto;padding:10px 28px 20px;font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:.02em}
-  .contact{max-width:1400px;width:100%;margin:0 auto;padding:0 28px 34px}
-  .contact-card{background:#141414;border:1px solid #262626;border-radius:16px;padding:24px}
+  .title-row{max-width:1400px;margin:0 auto;padding:10px 28px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  h1{font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:.02em}
+  .contact-open{padding:11px 18px;border:0;border-radius:999px;background:#fff;color:#000;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+  .contact-open:hover{background:#e5e5e5}
+  #contactDialog{width:min(520px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);overflow:auto}
+  .contact{padding:26px 24px 24px}
+  .contact-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
   .contact h2{font-size:20px;font-weight:800;margin-bottom:6px}
+  #contactClose{flex:0 0 auto;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:19px;line-height:1;cursor:pointer}
   .contact p{font-size:14px;color:#a8a8a8;line-height:1.6;margin-bottom:18px;word-break:keep-all}
   .contact form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .contact input,.contact textarea{width:100%;background:#0d0d0d;border:1px solid #2c2c2c;border-radius:10px;color:#f5f5f5;padding:13px 14px;font:inherit;font-size:15px;outline:none}
   .contact input:focus,.contact textarea:focus{border-color:#666}
-  .contact textarea{grid-column:1/-1;min-height:110px;resize:vertical;line-height:1.6}
-  .contact button{grid-column:1/-1;padding:14px;border:0;border-radius:10px;background:#fff;color:#000;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
-  .contact button:hover{background:#e5e5e5}
-  .contact button:disabled{opacity:.55;cursor:default}
+  .contact textarea{grid-column:1/-1;min-height:130px;resize:vertical;line-height:1.6}
+  .contact button[type=submit]{grid-column:1/-1;padding:14px;border:0;border-radius:10px;background:#fff;color:#000;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+  .contact button[type=submit]:hover{background:#e5e5e5}
+  .contact button[type=submit]:disabled{opacity:.55;cursor:default}
   .contact-status{grid-column:1/-1;font-size:14px;line-height:1.6;display:none}
   .contact-status.ok{display:block;color:#7ee2a0}
   .contact-status.err{display:block;color:#ff9c9c}
@@ -56,9 +61,9 @@
   .player-box iframe{position:absolute;top:0;left:0;width:125%;height:125%;max-width:none;border:0;background:#000;display:block;transform:scale(.8);transform-origin:top left}
   @media(max-width:640px){
     .grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 14px 40px;gap:20px 10px}
-    header,h1,footer{padding-left:14px;padding-right:14px}
-    .contact{padding:0 14px 28px}
-    .contact-card{padding:18px 16px}
+    header,footer{padding-left:14px;padding-right:14px}
+    .title-row{padding:10px 14px 18px;gap:12px}
+    .contact{padding:22px 18px 20px}
     .contact form{grid-template-columns:1fr}
     .thumb{border-radius:10px}
     .title{font-size:13.5px;word-break:break-all}
@@ -69,11 +74,20 @@
 </head>
 <body>
 <header><a href="/">BAO STUDIO</a><span>PORTFOLIO</span></header>
-<h1>포트폴리오</h1>
+<div class="title-row">
+  <h1>포트폴리오</h1>
+  <button type="button" class="contact-open" id="contactOpen">메시지 보내기</button>
+</div>
 
-<section class="contact" aria-labelledby="contactTitle">
-  <div class="contact-card">
-    <h2 id="contactTitle">메시지 보내기</h2>
+<main class="grid" id="grid"></main>
+<footer>© BAO STUDIO</footer>
+
+<dialog id="contactDialog" aria-labelledby="contactTitle">
+  <section class="contact">
+    <div class="contact-head">
+      <h2 id="contactTitle">메시지 보내기</h2>
+      <button type="button" id="contactClose" aria-label="닫기">×</button>
+    </div>
     <p>작업 문의나 궁금한 점을 남겨주세요. 보내주신 내용은 이메일로 전달됩니다.</p>
     <form id="contactForm">
       <input type="text" name="name" placeholder="이름" autocomplete="name" required>
@@ -82,11 +96,8 @@
       <button type="submit" id="contactSubmit">메시지 보내기</button>
       <div class="contact-status" id="contactStatus" role="status"></div>
     </form>
-  </div>
-</section>
-
-<main class="grid" id="grid"></main>
-<footer>© BAO STUDIO</footer>
+  </section>
+</dialog>
 
 <dialog id="notice" aria-labelledby="noticeTitle">
   <div class="popup">
@@ -164,9 +175,15 @@ document.getElementById('noticeClose').addEventListener('click',()=>notice.close
 notice.addEventListener('click',e=>{if(e.target===notice)notice.close();});
 if(typeof notice.showModal==='function')notice.showModal();
 
+const contactDialog=document.getElementById('contactDialog');
 const contactForm=document.getElementById('contactForm');
 const contactSubmit=document.getElementById('contactSubmit');
 const contactStatus=document.getElementById('contactStatus');
+document.getElementById('contactOpen').addEventListener('click',()=>{
+  if(typeof contactDialog.showModal==='function')contactDialog.showModal();
+});
+document.getElementById('contactClose').addEventListener('click',()=>contactDialog.close());
+contactDialog.addEventListener('click',e=>{if(e.target===contactDialog)contactDialog.close();});
 contactForm.addEventListener('submit',async e=>{
   e.preventDefault();
   const data=new FormData(contactForm);
