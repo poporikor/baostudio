@@ -35,6 +35,15 @@
   .contact-status{grid-column:1/-1;font-size:14px;line-height:1.6;display:none}
   .contact-status.ok{display:block;color:#7ee2a0}
   .contact-status.err{display:block;color:#ff9c9c}
+  .price{max-width:1400px;margin:0 auto;padding:0 28px 28px}
+  .price-box{background:#141414;border:1px solid #2a2a2a;border-radius:16px;padding:22px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:18px 28px}
+  .price-box h2{font-size:19px;font-weight:800;line-height:1.4;word-break:keep-all}
+  .price-list{display:flex;flex-wrap:wrap;gap:10px}
+  .price-list span{background:#1f1f1f;border:1px solid #333;border-radius:999px;padding:9px 15px;font-size:14px;font-weight:700;white-space:nowrap}
+  .price-list b{color:#ffd24d}
+  .price-note{flex:1 1 100%;font-size:14px;line-height:1.65;color:#b8b8b8;word-break:keep-all}
+  .kmong-btn{display:inline-block;padding:12px 20px;border-radius:999px;background:#ffd24d;color:#000;font-size:14.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+  .kmong-btn:hover{background:#ffdd7a}
   .grid{max-width:1400px;width:100%;margin:0 auto;padding:0 28px 48px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:26px 20px;align-items:start}
   .card{min-width:0;max-width:100%}
   .thumb{position:relative;aspect-ratio:9/16;background:#000;border-radius:14px;overflow:hidden;cursor:pointer;border:0;width:100%;max-width:100%;display:block;padding:0}
@@ -65,6 +74,10 @@
   @media(max-width:640px){
     .grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 14px 40px;gap:20px 10px}
     header,footer{padding-left:14px;padding-right:14px}
+    .price{padding:0 14px 22px}
+    .price-box{padding:18px 16px;gap:14px}
+    .price-box h2{font-size:17px}
+    .kmong-btn{width:100%;text-align:center}
     .title-row{padding:10px 14px 18px;gap:12px}
     .contact{padding:22px 18px 20px}
     .contact form{grid-template-columns:1fr}
@@ -81,6 +94,19 @@
   <h1>포트폴리오</h1>
   <button type="button" class="contact-open" id="contactOpen">메시지 보내기</button>
 </div>
+
+<section class="price" aria-label="쇼츠 제작 가격 안내">
+  <div class="price-box">
+    <h2>쇼츠 제작 가격</h2>
+    <div class="price-list">
+      <span>1개 <b>5,000원</b></span>
+      <span>3개 <b>13,000원</b></span>
+      <span>10개 <b>35,000원</b></span>
+    </div>
+    <a class="kmong-btn" href="https://kmong.com/@바오크리에이티브" target="_blank" rel="noopener">크몽에서 주문하기</a>
+    <p class="price-note">시안 3개를 먼저 보여드리고, 마음에 드시는 걸로 작업해드립니다. 수정은 1회 포함이며, 빠른 작업 요청 시 1시간 이내, 보통 1일 내에 완료합니다.</p>
+  </div>
+</section>
 
 <main class="grid" id="grid"></main>
 <footer>© BAO STUDIO</footer>
@@ -120,14 +146,14 @@
 
 <script>
 const VIDEOS=[
-  {title:'토리 일상 · 퇴근 2분 전 서류',id:'1MVTZNJK84vMts5zudW7kcOk1wqYDFONU'}, 
- {title:'토리 EP.02',id:'1bNIiFW4L-GQG4IZUVCh_dCbKjhuADkiG'},
-  {title:'카페릴스 예시',id:'1UZQNo4QO_3MJKZJOmaXzHrcFAudHtIzm'},
-  {title:'아동심리센터 쇼츠',id:'1I1V8h6hdd8Uybz_RLao6IF6hU05j_cgh'},
-  {title:'텀블러 쇼츠',id:'15BYfY0D52e59eqzw1jbvAJDYHsGvs8Kn'},
-  {title:'유튜브 여행 쇼츠',id:'1Q2bqRwFfBz8vbvQ1uesk-T_vzNqJa-i_'},
-  {title:'유튜브 일상 쇼츠',id:'1o0ru-M1p9OcFj-mO1u4KuL56_ZaYgq1G'},
-  {title:'유튜브 여행 쇼츠',id:'18h5HdPw8G2UCwmQbWXMQmDVyObxAg0KP'}
+  {title:'[카페] 신메뉴 소개 릴스 (예시)',id:'1UZQNo4QO_3MJKZJOmaXzHrcFAudHtIzm',poster:'posters/cafe.svg',note:'예시 영상 · 전화번호는 샘플 표기입니다'},
+  {title:'[제품] 텀블러 사용 장면 쇼츠',id:'15BYfY0D52e59eqzw1jbvAJDYHsGvs8Kn',poster:'posters/tumbler.svg'},
+  {title:'[센터] 아동심리센터 상담 유도 쇼츠',id:'1I1V8h6hdd8Uybz_RLao6IF6hU05j_cgh',poster:'posters/center.svg'},
+  {title:'[캐릭터] 토리 일상 쇼츠',id:'1MVTZNJK84vMts5zudW7kcOk1wqYDFONU',poster:'posters/tori-daily.svg'},
+  {title:'[캐릭터] 토리 EP.02 쇼츠',id:'1bNIiFW4L-GQG4IZUVCh_dCbKjhuADkiG',poster:'posters/tori-ep02.svg'},
+  {title:'[여행] 대전 빵지순례 쇼츠',id:'1Q2bqRwFfBz8vbvQ1uesk-T_vzNqJa-i_',poster:'posters/daejeon.svg'},
+  {title:'[여행] 삿포로 겨울 여행 쇼츠',id:'1o0ru-M1p9OcFj-mO1u4KuL56_ZaYgq1G',poster:'posters/sapporo.svg'},
+  {title:'[여행] 부산 여행 쇼츠',id:'18h5HdPw8G2UCwmQbWXMQmDVyObxAg0KP',poster:'posters/busan.svg'}
 ];
 const grid=document.getElementById('grid');
 const player=document.getElementById('player');
@@ -141,7 +167,7 @@ function fitRatio(img){
   }
 }
 function thumbHTML(v){
-  return '<img loading="lazy" alt="'+v.title+' 썸네일" src="https://drive.google.com/thumbnail?id='+v.id+'&sz=w800" onload="fitRatio(this)" onerror="this.remove()">'
+  return '<img loading="lazy" alt="'+v.title+' 썸네일" src="'+(v.poster||('https://drive.google.com/thumbnail?id='+v.id+'&sz=w800'))+'" onload="fitRatio(this)" onerror="this.remove()">'
     +'<span class="play"><i><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i></span>';
 }
 function openPlayer(v,btn){
@@ -171,7 +197,7 @@ VIDEOS.forEach(v=>{
   title.textContent=v.title;
   const sub=document.createElement('div');
   sub.className='sub';
-  sub.textContent='BAO STUDIO';
+  sub.textContent=v.note||'BAO STUDIO';
   btn.addEventListener('click',()=>openPlayer(v,btn));
   card.append(btn,title,sub);
   grid.appendChild(card);
