@@ -29,6 +29,9 @@
   .hp{position:absolute;left:-9999px;top:auto;width:1px;height:1px;opacity:0;overflow:hidden}
   .quiz{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:14px;color:#c9c9c9}
   .quiz input{width:90px;flex:0 0 auto;text-align:center}
+  .privacy-note{grid-column:1/-1;font-size:12.5px;color:#9e9e9e;line-height:1.55;word-break:keep-all;background:#0d0d0d;border:1px solid #262626;border-radius:10px;padding:10px 12px}
+  .consent{grid-column:1/-1;display:flex;align-items:flex-start;gap:8px;font-size:13px;color:#d6d6d6;line-height:1.5;cursor:pointer;word-break:keep-all}
+  .consent input{width:16px;height:16px;flex:0 0 auto;margin-top:2px;padding:0;accent-color:#fff}
   .contact button[type=submit]{grid-column:1/-1;padding:14px;border:0;border-radius:10px;background:#fff;color:#000;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
   .contact button[type=submit]:hover{background:#e5e5e5}
   .contact button[type=submit]:disabled{opacity:.55;cursor:default}
@@ -93,13 +96,15 @@
       <h2 id="contactTitle">메시지 보내기</h2>
       <button type="button" id="contactClose" aria-label="닫기">×</button>
     </div>
-    <p>작업 문의나 궁금한 점을 남겨주세요. 보내주신 내용은 이메일로 전달됩니다.</p>
+    <p>작업 문의나 궁금한 점을 남겨주세요. 보내주신 내용은 외부 처리 업체(FormSubmit)를 통해 이메일로 전달됩니다.</p>
     <form id="contactForm" novalidate>
       <input type="text" name="name" placeholder="이름" autocomplete="name" maxlength="50" required>
       <input type="email" name="email" placeholder="답장받을 이메일" autocomplete="email" maxlength="100" required>
       <textarea name="message" placeholder="문의 내용을 적어주세요" minlength="5" maxlength="2000" required></textarea>
       <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label class="quiz"><span id="quizQuestion">자동입력 방지 확인</span><input type="text" id="quizAnswer" inputmode="numeric" autocomplete="off" placeholder="정답" required></label>
+      <div class="privacy-note" id="privacyNote">수집 항목: 이름, 이메일, 문의 내용 · 목적: 문의 회신 · 외부 전송·처리 업체: FormSubmit(formsubmit.co) · 보관 기간: 회신 완료 후 지체 없이 파기(관계 법령상 보관 의무가 있는 경우 해당 기간 준수)</div>
+      <label class="consent"><input type="checkbox" id="privacyConsent" aria-describedby="privacyNote" required><span>[필수] 위 개인정보 수집·이용 및 외부 처리(FormSubmit)에 동의합니다.</span></label>
       <button type="submit" id="contactSubmit">메시지 보내기</button>
       <div class="contact-status" id="contactStatus" role="status"></div>
     </form>
@@ -190,6 +195,7 @@ const contactSubmit=document.getElementById('contactSubmit');
 const contactStatus=document.getElementById('contactStatus');
 const quizQuestion=document.getElementById('quizQuestion');
 const quizAnswer=document.getElementById('quizAnswer');
+const privacyConsent=document.getElementById('privacyConsent');
 let contactOpenedAt=0;
 let quizExpected=null;
 function newQuiz(){
@@ -220,6 +226,7 @@ contactForm.addEventListener('submit',async e=>{
   const message=String(data.get('message')||'').trim();
   if(data.get('_honey')){showStatus(true,'메시지가 전송됐습니다. 확인 후 답장드리겠습니다.');contactForm.reset();return;}
   if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||message.length<5){showStatus(false,'이름, 이메일, 문의 내용을 올바르게 입력해 주세요.');return;}
+  if(!privacyConsent.checked){showStatus(false,'개인정보 수집·이용 및 외부 처리에 동의해 주세요.');privacyConsent.focus();return;}
   if(Date.now()-contactOpenedAt<3000){showStatus(false,'너무 빠르게 전송됐습니다. 잠시 후 다시 눌러주세요.');return;}
   if(parseInt(quizAnswer.value,10)!==quizExpected){showStatus(false,'자동입력 방지 정답이 맞지 않습니다. 다시 확인해 주세요.');newQuiz();return;}
   if((message.match(/https?:\/\//gi)||[]).length>1){showStatus(false,'링크는 하나까지만 넣을 수 있습니다.');return;}
@@ -244,7 +251,6 @@ contactForm.addEventListener('submit',async e=>{
         _honey:'',
         _subject:'[BAO STUDIO] 포트폴리오 문의',
         _template:'table',
-        _captcha:'false',
         _blacklist:'카지노,바카라,대출,viagra,casino,bitcoin,코인투자,성인사이트,텔레그램홍보,먹튀'
       })
     });
